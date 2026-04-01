@@ -271,14 +271,14 @@ export default function SettingsPage() {
             <p className="text-gray-400">Edit your profile, contact details, and account session.</p>
             </div>
           </div>
-          <button
+          {/* <button
             type="button"
             onClick={handleLogout}
             className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-red-900/40 hover:bg-red-900/60 text-red-100 transition-colors"
           >
             <LogOut className="w-4 h-4" />
             Log Out
-          </button>
+          </button> */}
         </div>
 
         <div className="bg-gray-900 border border-gray-800 rounded-2xl p-6">

@@ -211,23 +211,25 @@ export default function DashboardLayout() {
 
         <div className="p-2 md:p-3 space-y-2 hidden md:block">
           <div className="bg-gray-800 rounded-xl p-4 space-y-2">
-            <div className="text-xs font-medium text-gray-400 uppercase">Quick Actions</div>
-            <Link to="/onboarding/industry">
-              <button className="w-full bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-lg font-medium transition-colors">
-                Find a Match
-              </button>
-            </Link>
-            {/* <button className="w-full bg-gray-700 hover:bg-gray-600 text-white px-4 py-2.5 rounded-lg font-medium transition-colors">
-              Set a Goal
-            </button> */}
-            <button
-              onClick={handleLogout}
-              className="w-full bg-red-900/40 pt-6 hover:bg-red-900/60 text-red-100 px-4 py-2.5 rounded-lg font-medium transition-colors inline-flex items-center justify-center gap-2"
-            >
-              <LogOut className="w-4 h-4" />
-              Log Out
-            </button>
-          </div>
+            <div className="space-y-3">
+  <div className="text-xs font-medium text-gray-400 uppercase">
+    Quick Actions
+  </div>
+
+  <Link to="/onboarding/industry">
+  <button className="w-full bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-lg font-medium transition-colors">
+    Find a Match
+  </button>
+</Link>
+
+<button
+  onClick={handleLogout}
+  className="mt-3 w-full bg-red-900/40 hover:bg-red-900/60 text-red-100 px-4 py-2.5 rounded-lg font-medium transition-colors inline-flex items-center justify-center gap-2"
+>
+  <LogOut className="w-4 h-4" />
+  Log Out
+</button>
+</div></div>
         </div>
       </aside>
 

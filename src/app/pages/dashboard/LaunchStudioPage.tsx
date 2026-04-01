@@ -43,6 +43,18 @@ const parseTechnologies = (value: string) =>
     .filter(Boolean)
     .slice(0, 30);
 
+const UNKNOWN_LAUNCH_AUTHOR = 'Unknown founder';
+
+function getLaunchAuthorDisplay(
+  author: LaunchPost['createdBy'] | LaunchReview['author'] | LaunchMessage['author'] | null | undefined,
+  fallbackProfileImageUrl: string,
+) {
+  return {
+    name: author?.name?.trim() || UNKNOWN_LAUNCH_AUTHOR,
+    profileImageUrl: author?.profileImageUrl || fallbackProfileImageUrl,
+  };
+}
+
 export default function LaunchStudioPage() {
   const { user } = useAuth();
   const { currentUser } = useOutletContext<DashboardOutletContext>();
@@ -82,6 +94,9 @@ export default function LaunchStudioPage() {
   const [socketStatus, setSocketStatus] = useState<'idle' | 'connected' | 'disconnected'>('idle');
 
   const newLaunchIdSet = useMemo(() => new Set(newLaunchIds), [newLaunchIds]);
+  const activeLaunchAuthor = activeLaunch
+    ? getLaunchAuthorDisplay(activeLaunch.createdBy, currentUser.profileImageUrl)
+    : null;
 
   useEffect(() => {
     let cancelled = false;
@@ -604,41 +619,48 @@ export default function LaunchStudioPage() {
             <div className="text-sm text-gray-500">No launches yet. Be the first to share.</div>
           ) : (
             <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-4">
-              {launches.map((launch) => (
-                <button
-                  type="button"
-                  key={launch.id}
-                  onClick={() => handleOpenLaunch(launch.id)}
-                  className="text-left bg-gray-950 border border-gray-800 rounded-xl p-4 space-y-3 hover:border-gray-700 transition"
-                >
-                  <div className="relative">
-                    <img
-                      src={launch.imageUrl}
-                      alt={launch.title}
-                      className="w-full h-40 rounded-lg object-cover border border-gray-800"
-                    />
-                    {isNewLaunch(launch) ? (
-                      <span className="absolute top-2 right-2 bg-blue-600 text-white text-[10px] font-semibold px-2 py-1 rounded-full">
-                        New
-                      </span>
-                    ) : null}
-                  </div>
-                  <div>
-                    <div className="font-semibold">{launch.title}</div>
-                    <div className="text-xs text-gray-400 line-clamp-2">{launch.description}</div>
-                  </div>
-                  <div className="flex items-center gap-2 text-xs text-gray-400">
-                    <img
-                      src={launch.createdBy.profileImageUrl || currentUser.profileImageUrl}
-                      alt={launch.createdBy.name}
-                      className="w-6 h-6 rounded-full object-cover border border-gray-700"
-                    />
-                    <span>{launch.createdBy.name}</span>
-                    <span className="text-gray-600">•</span>
-                    <span>{formatDate(launch.createdAt)}</span>
-                  </div>
-                </button>
-              ))}
+              {launches.map((launch) => {
+                const launchAuthor = getLaunchAuthorDisplay(
+                  launch.createdBy,
+                  currentUser.profileImageUrl,
+                );
+
+                return (
+                  <button
+                    type="button"
+                    key={launch.id}
+                    onClick={() => handleOpenLaunch(launch.id)}
+                    className="text-left bg-gray-950 border border-gray-800 rounded-xl p-4 space-y-3 hover:border-gray-700 transition"
+                  >
+                    <div className="relative">
+                      <img
+                        src={launch.imageUrl}
+                        alt={launch.title}
+                        className="w-full h-40 rounded-lg object-cover border border-gray-800"
+                      />
+                      {isNewLaunch(launch) ? (
+                        <span className="absolute top-2 right-2 bg-blue-600 text-white text-[10px] font-semibold px-2 py-1 rounded-full">
+                          New
+                        </span>
+                      ) : null}
+                    </div>
+                    <div>
+                      <div className="font-semibold">{launch.title}</div>
+                      <div className="text-xs text-gray-400 line-clamp-2">{launch.description}</div>
+                    </div>
+                    <div className="flex items-center gap-2 text-xs text-gray-400">
+                      <img
+                        src={launchAuthor.profileImageUrl}
+                        alt={launchAuthor.name}
+                        className="w-6 h-6 rounded-full object-cover border border-gray-700"
+                      />
+                      <span>{launchAuthor.name}</span>
+                      <span className="text-gray-600">•</span>
+                      <span>{formatDate(launch.createdAt)}</span>
+                    </div>
+                  </button>
+                );
+              })}
             </div>
           )}
         </div>
@@ -714,12 +736,14 @@ export default function LaunchStudioPage() {
 
                 <div className="flex items-center gap-3 text-sm text-gray-400">
                   <img
-                    src={activeLaunch.createdBy.profileImageUrl || currentUser.profileImageUrl}
-                    alt={activeLaunch.createdBy.name}
+                    src={activeLaunchAuthor?.profileImageUrl || currentUser.profileImageUrl}
+                    alt={activeLaunchAuthor?.name || UNKNOWN_LAUNCH_AUTHOR}
                     className="w-9 h-9 rounded-full object-cover border border-gray-700"
                   />
                   <div>
-                    <div className="font-medium text-gray-200">{activeLaunch.createdBy.name}</div>
+                    <div className="font-medium text-gray-200">
+                      {activeLaunchAuthor?.name || UNKNOWN_LAUNCH_AUTHOR}
+                    </div>
                     <div className="text-xs text-gray-500">{formatDate(activeLaunch.createdAt)}</div>
                   </div>
                 </div>
@@ -763,20 +787,33 @@ export default function LaunchStudioPage() {
                     {reviews.length === 0 ? (
                       <div className="text-xs text-gray-500">No reviews yet.</div>
                     ) : (
-                      reviews.map((review) => (
-                        <div key={review.id} className="text-xs text-gray-300 border-t border-gray-800 pt-3">
-                          <div className="flex items-center justify-between">
-                            <span className="font-semibold">{review.author.name}</span>
-                            <span className="text-gray-500">{formatDate(review.createdAt)}</span>
+                      reviews.map((review) => {
+                        const reviewAuthor = getLaunchAuthorDisplay(
+                          review.author,
+                          currentUser.profileImageUrl,
+                        );
+
+                        return (
+                          <div
+                            key={review.id}
+                            className="text-xs text-gray-300 border-t border-gray-800 pt-3"
+                          >
+                            <div className="flex items-center justify-between">
+                              <span className="font-semibold">{reviewAuthor.name}</span>
+                              <span className="text-gray-500">{formatDate(review.createdAt)}</span>
+                            </div>
+                            <div className="flex items-center gap-1 text-yellow-300">
+                              {Array.from({ length: review.rating }).map((_, index) => (
+                                <Star
+                                  key={`${review.id}-star-${index}`}
+                                  className="w-3 h-3 fill-yellow-300"
+                                />
+                              ))}
+                            </div>
+                            <p className="mt-1 text-gray-400">{review.comment}</p>
                           </div>
-                          <div className="flex items-center gap-1 text-yellow-300">
-                            {Array.from({ length: review.rating }).map((_, index) => (
-                              <Star key={`${review.id}-star-${index}`} className="w-3 h-3 fill-yellow-300" />
-                            ))}
-                          </div>
-                          <p className="mt-1 text-gray-400">{review.comment}</p>
-                        </div>
-                      ))
+                        );
+                      })
                     )}
                   </div>
                 </div>
@@ -806,15 +843,25 @@ export default function LaunchStudioPage() {
                     {messages.length === 0 ? (
                       <div className="text-xs text-gray-500">No messages yet.</div>
                     ) : (
-                      messages.map((message) => (
-                        <div key={message.id} className="text-xs text-gray-300 border-t border-gray-800 pt-3">
-                          <div className="flex items-center justify-between">
-                            <span className="font-semibold">{message.author.name}</span>
-                            <span className="text-gray-500">{formatDate(message.createdAt)}</span>
+                      messages.map((message) => {
+                        const messageAuthor = getLaunchAuthorDisplay(
+                          message.author,
+                          currentUser.profileImageUrl,
+                        );
+
+                        return (
+                          <div
+                            key={message.id}
+                            className="text-xs text-gray-300 border-t border-gray-800 pt-3"
+                          >
+                            <div className="flex items-center justify-between">
+                              <span className="font-semibold">{messageAuthor.name}</span>
+                              <span className="text-gray-500">{formatDate(message.createdAt)}</span>
+                            </div>
+                            <p className="mt-1 text-gray-400">{message.message}</p>
                           </div>
-                          <p className="mt-1 text-gray-400">{message.message}</p>
-                        </div>
-                      ))
+                        );
+                      })
                     )}
                   </div>
                 </div>
